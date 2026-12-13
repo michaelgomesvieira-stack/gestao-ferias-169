@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Ca2jw4iqlWG5T00ivoC2ojZSpu/nS7EevoqTOvKiifo='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://nzruuecjnyaqgoddvwrv.supabase.co; form-action 'none'; base-uri 'none'; object-src 'none'"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="pt-BR"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MHtXRWBCXHve4nRcqCle8+ZKx15Jrk395EalcUmJHjA='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://nzruuecjnyaqgoddvwrv.supabase.co; form-action 'none'; base-uri 'none'; object-src 'none'"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gestão de Férias | Acesso interno</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f8f6f7;color:#272527;font:15px/1.45 "Segoe UI",Arial,sans-serif;--red:#911c3b;--line:#e9e5e7;--side:clamp(230px,17vw,310px)}
@@ -87,7 +87,7 @@ const schedule=()=>btn('Programar férias','edit(2)','plan'),newPerson=()=>btn('
 function render(){
  const buttons=[schedule,newPerson,schedule,schedule,()=>btn('Nova base','edit(4)','plus'),()=>'',()=>btn('Exportar Excel','exportExcel()','report')];
  const subs=['Visão geral das férias dos colaboradores da CGB Energia.','Gerencie os colaboradores e o saldo do ciclo atual.','Consulte e ajuste os períodos de férias.','Veja quem estará de férias em cada dia.','Gerencie as unidades da empresa.','Saldos a programar com vencimento em até 90 dias ou já vencidos.','Períodos registrados e saldos a programar por funcionário.'];
- app.innerHTML='<div class="veil" data-action="toggle()"></div><aside><div class="brand">'+logo+'GESTÃO DE FÉRIAS<small>Menu</small></div><nav>'+titles.map((t,i)=>btn(t,'go('+i+')',icons[i],page===i?'active':'')).join('')+(admin?btn('Gerenciar acessos','access()','shield',''):'')+btn('Cópia de segurança','backup()','report','')+(session?'<button data-action="sync(true)" title="Sincronizar agora"><span class="dot"></span><span id="sync">Sincronizar</span></button>':'')+'</nav></aside><main><header>'+btn('','toggle()','menu','plain','Alternar menu')+logo+'<div class="crumb">Gestão de Férias / <b>'+titles[page]+'</b></div><span class="user muted">'+('Online · '+esc(session.email))+'</span>'+btn('','go(5)','bell','plain','Alertas de vencimento')+btn('Sair','logout()','exit','')+'</header><article><div class="between heading"><div><h1>'+titles[page]+'</h1><p>'+subs[page]+'</p></div>'+buttons[page]()+'</div><div id="controls"></div><div id="content"></div></article></main>';
+ app.innerHTML='<div class="veil" data-action="toggle()"></div><aside><div class="brand">'+logo+'GESTÃO DE FÉRIAS<small>Menu</small></div><nav>'+titles.map((t,i)=>btn(t,'go('+i+')',icons[i],page===i?'active':'')).join('')+btn('Cópia de segurança','backup()','report','')+(session?'<button data-action="sync(true)" title="Sincronizar agora"><span class="dot"></span><span id="sync">Sincronizar</span></button>':'')+'</nav></aside><main><header>'+btn('','toggle()','menu','plain','Alternar menu')+logo+'<div class="crumb">Gestão de Férias / <b>'+titles[page]+'</b></div><span class="user muted">'+('Online · '+esc(session.email))+'</span>'+btn('','go(5)','bell','plain','Alertas de vencimento')+btn('Sair','logout()','exit','')+'</header><article><div class="between heading"><div><h1>'+titles[page]+'</h1><p>'+subs[page]+'</p></div>'+buttons[page]()+'</div><div id="controls"></div><div id="content"></div></article></main>';
  controls();content()
 }
 function toggle(){document.body.classList.toggle('fold')}
@@ -298,8 +298,8 @@ function removeItem(type,id){
  form('Excluir registro?','<p>'+esc(item.name||person(item.pid).name+' · '+fmt(item.start)+' a '+fmt(item.end))+'</p><p>Esta ação não pode ser desfeita.</p>',next=>{next[list]=next[list].filter(x=>x.id!==id)},'Excluir')
 }
 const endpoint='https://nzruuecjnyaqgoddvwrv.supabase.co',publicKey='sb_publishable_qnCslkOg1S5I7aqfMXR1tw_2Xbu_0zb';
-let session=null,version=0,admin=false,members=[],syncing=false,refreshTask=null;
-const panelRoute='/rest/v1/ferias_painel?id=eq.1',listRoute='/rest/v1/ferias_acessos';
+let session=null,version=0,admin=false,syncing=false,refreshTask=null;
+const panelRoute='/rest/v1/ferias_painel?id=eq.1';
 async function request(path,method='GET',data,token){
  const headers={apikey:publicKey,'Content-Type':'application/json'};
  if(token)headers.Authorization='Bearer '+token;
@@ -348,7 +348,7 @@ async function saveOnline(next){
  check(rows.length,'O painel mudou ou seu acesso foi revogado. Cancele a edição e clique em Sincronizar antes de tentar novamente.');
  applyRow(rows[0])
 }
-function resetOnline(){modal.innerHTML='';session=null;admin=false;members=[];version=0}
+function resetOnline(){modal.innerHTML='';session=null;admin=false;version=0}
 function syncLabel(t){const el=$('#sync');if(el)el.textContent=t}
 async function sync(manual=false){
  if(!session||!db||busy||syncing)return;
@@ -371,8 +371,8 @@ setInterval(()=>{if(!document.hidden)sync()},10000);
 function online(mode='login'){
  if(busy)return;
  resetOnline();db=null;document.body.className='';
- const create=mode==='signup',forgot=mode==='recover',title=create?'Criar conta':forgot?'Recuperar senha':'Entrar';
- app.innerHTML='<div class="login"><section class="hero"><div class="identity">'+icon('cal')+' Planejamento interno</div><div><h1>Gestão de Férias</h1><p>Controle e programação de férias dos colaboradores das bases PDT, PDS e BDC.</p></div><footer class="flex">'+icon('shield')+' Acesso restrito a usuários autorizados</footer></section><section class="access"><form method="post"><h2>'+title+'</h2><p>'+(create?'Confirme seu e-mail e solicite autorização ao administrador.':forgot?'Enviaremos um link para redefinir sua senha.':'Acesso exclusivo para a equipe autorizada das bases PDT, PDS e BDC.')+'</p>'+field('E-mail','email','','email','required autocomplete="username" autocapitalize="none"')+(forgot?'':field(create?'Senha do aplicativo (mínimo de 12 caracteres)':'Senha do aplicativo','pass','','password','required minlength="'+(create?12:8)+'" autocomplete="'+(create?'new-password':'current-password')+'"'))+(create?field('Confirme a senha','confirm','','password','required autocomplete="new-password"'):'')+'<div class="error" role="status"></div><button class="primary">'+(forgot?'Enviar link':title)+'</button><div class="tools" style="margin:12px 0">'+(create||forgot?btn('Voltar para entrar','online()','','link'):btn('Criar conta',"online(\'signup\')",'','link')+btn('Esqueci a senha',"online(\'recover\')",'','link'))+'</div><div class="guidance">'+icon('shield')+'<span>Use uma senha exclusiva deste painel. Nunca informe a senha do seu e-mail. Se o navegador exibir um alerta de perigo, não entre.</span></div>'+btn('Privacidade e segurança','privacy()','','link')+'</form></section></div>';
+ const forgot=mode==='recover',title=forgot?'Recuperar senha':'Entrar';
+ app.innerHTML='<div class="login"><section class="hero"><div class="identity">'+icon('cal')+' Planejamento interno</div><div><h1>Gestão de Férias</h1><p>Controle e programação de férias dos colaboradores das bases PDT, PDS e BDC.</p></div><footer class="flex">'+icon('shield')+' Acesso restrito a usuários autorizados</footer></section><section class="access"><form method="post"><h2>'+title+'</h2><p>'+(forgot?'Enviaremos um link para redefinir sua senha.':'Acesso exclusivo para a equipe autorizada das bases PDT, PDS e BDC.')+'</p>'+field('E-mail','email','','email','required autocomplete="username" autocapitalize="none"')+(forgot?'':field('Senha do aplicativo','pass','','password','required minlength="8" autocomplete="current-password"'))+'<div class="error" role="status"></div><button class="primary">'+(forgot?'Enviar link':title)+'</button><div class="tools" style="margin:12px 0">'+(forgot?btn('Voltar para entrar','online()','','link'):btn('Esqueci a senha',"online(\'recover\')",'','link'))+'</div><div class="guidance">'+icon('shield')+'<span>Use uma senha exclusiva deste painel. Nunca informe a senha do seu e-mail. Se o navegador exibir um alerta de perigo, não entre.</span></div>'+btn('Privacidade e segurança','privacy()','','link')+'</form></section></div>';
  const f=$('form');
  f.onsubmit=async e=>{
  e.preventDefault();if(busy)return;busy=true;
@@ -385,13 +385,12 @@ function online(mode='login'){
  check(redirect,'Para redefinir a senha, use o site publicado em HTTPS.');
  await request('/auth/v1/recover'+redirect,'POST',{email});msg.style.color='#206b4b';msg.textContent='Se o endereço estiver cadastrado, confira o e-mail e a pasta de spam.';return
  }
- if(create){check(v.pass===v.confirm,'As senhas não coincidem.');check(v.pass.length>=12,'Escolha uma senha com pelo menos 12 caracteres.')}
- const r=await request(create?'/auth/v1/signup'+redirect:'/auth/v1/token?grant_type=password','POST',{email,password:v.pass});
- if(!r.access_token){msg.style.color='#206b4b';msg.textContent='Confira seu e-mail para confirmar a conta. Se já confirmou, volte para entrar.';return}
+ const r=await request('/auth/v1/token?grant_type=password','POST',{email,password:v.pass});
+ check(r.access_token&&r.user,'Não foi possível iniciar a sessão.');
  startSession(r);
  const [row]=await api(panelRoute);
- check(row,'Seu e-mail ainda não foi autorizado pelo administrador.');
- members=await api(listRoute+'?order=email.asc');admin=members.some(m=>m.administrador);
+ check(row,'Conta sem acesso ao painel. Solicite um convite ao responsável pelo Supabase.');
+ admin=r.user.app_metadata?.ferias_perfil==='admin';
  applyRow(row);go(0)
  }catch(err){if(session)request('/auth/v1/logout?scope=local','POST',null,session.token).catch(()=>{});resetOnline();msg.textContent=err.message}
  finally{busy=false;button.disabled=false;f.querySelectorAll('input[type=password]').forEach(el=>el.value='')}
@@ -403,29 +402,11 @@ function recovery(){
  online();
  if(hash.has('error')){$('.error').textContent='Link inválido ou expirado. Solicite um novo link.';return}
  if(!hash.has('access_token'))return;
- if(hash.get('type')!=='recovery'){$('.error').textContent='E-mail confirmado. Entre com sua senha.';return}
+ const invite=hash.get('type')==='invite';
+ if(!invite&&hash.get('type')!=='recovery'){$('.error').textContent='E-mail confirmado. Entre com sua senha.';return}
  const token=hash.get('access_token');
- modal.innerHTML='<form><h2>Redefinir senha</h2>'+field('Nova senha do aplicativo (mínimo de 12 caracteres)','pass','','password','required minlength="12" autocomplete="new-password"')+field('Confirme a senha','confirm','','password','required autocomplete="new-password"')+'<div class="error"></div><button class="primary">Salvar senha</button></form>';modal.showModal();
- modal.querySelector('form').onsubmit=async e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));try{check(v.pass===v.confirm,'As senhas não coincidem.');await request('/auth/v1/user','PUT',{password:v.pass},token);modal.close();modal.innerHTML='';await request('/auth/v1/logout?scope=local','POST',null,token).catch(()=>{});toast('Senha atualizada. Entre novamente.')}catch(err){modal.querySelector('.error').textContent=err.message}}
-}
-async function access(){
- if(!admin||busy)return;
- try{members=await api(listRoute+'?order=email.asc');if(!admin)return;
- modal.innerHTML='<div class="between"><h2>Gerenciar acessos</h2>'+btn('','modal.close()','close','plain','Fechar')+'</div><p>Usuários autorizados podem consultar e editar os registros da equipe.</p><form>'+field('E-mail a autorizar','email','','email')+'<button class="primary">Autorizar</button></form><div class="error" role="status"></div>'+members.map((m,i)=>'<div class="row between" style="padding-inline:0"><span style="overflow-wrap:anywhere">'+esc(m.email)+'</span>'+(m.administrador?'<small>Administrador</small>':btn('Revogar','changeAccess('+i+')','','link'))+'</div>').join('')+'<br>';
- modal.querySelector('form').onsubmit=e=>{e.preventDefault();changeAccess(-1,e.target.elements.email.value.trim().toLowerCase())};
- if(!modal.open)modal.showModal()
- }catch(err){toast(err.message)}
-}
-async function changeAccess(i,email){
- if(busy||!admin)return;
- if(i>=0&&!window.confirm('Revogar o acesso de '+members[i].email+'?'))return;
- busy=true;
- try{
- if(i<0)await api(listRoute,'POST',{email});
- else await api(listRoute+'?email=eq.'+encodeURIComponent(members[i].email),'DELETE');
- busy=false;await access();modal.querySelector('.error').textContent=i<0?'Autorizado. O usuário precisa criar e confirmar a própria conta.':'Acesso revogado.'
- }catch(err){modal.querySelector('.error').textContent=err.message}
- finally{busy=false}
+ modal.innerHTML='<form method="post"><h2>'+(invite?'Defina sua senha':'Redefinir senha')+'</h2>'+field('Nova senha do aplicativo (mínimo de 12 caracteres)','pass','','password','required minlength="12" autocomplete="new-password"')+field('Confirme a senha','confirm','','password','required autocomplete="new-password"')+'<div class="error"></div><button class="primary">Salvar senha</button></form>';modal.showModal();
+ modal.querySelector('form').onsubmit=async e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));try{check(v.pass===v.confirm,'As senhas não coincidem.');await request('/auth/v1/user','PUT',{password:v.pass},token);modal.close();modal.innerHTML='';await request('/auth/v1/logout?scope=local','POST',null,token).catch(()=>{});toast(invite?'Senha definida. Entre com seu e-mail.':'Senha atualizada. Entre novamente.')}catch(err){modal.querySelector('.error').textContent=err.message}}
 }
 async function backupKey(pass,s){
  const mk=await crypto.subtle.importKey('raw',bytes(pass),'PBKDF2',false,['deriveKey']);
@@ -434,7 +415,7 @@ async function backupKey(pass,s){
 function backup(restore=false){
  if(busy)return;
  const emptyDB=!db.people.length&&!db.plans.length&&JSON.stringify(db.bases.map(b=>[b.code,b.name]))===JSON.stringify(seed().bases.map(b=>[b.code,b.name]));
- const allow=(!session||admin)&&emptyDB;
+ const allow=admin&&emptyDB;
  modal.innerHTML='<div class="between"><h2>Cópia de segurança</h2>'+btn('','modal.close()','close','plain','Fechar')+'</div><p>'+(restore?'O arquivo será importado para o painel vazio.':'Use uma senha exclusiva para proteger o arquivo. Guarde-a para restaurar os dados.')+'</p><form>'+(restore?'<label>Arquivo<input type="file" name="copy" accept=".json" required></label>':'')+field('Senha da cópia','pass','','password','required minlength="8" autocomplete="new-password"')+(restore?'':field('Confirmar senha','confirm','','password'))+'<div class="error"></div><button class="primary">'+(restore?'Importar dados':'Baixar cópia')+'</button></form><br>'+(restore?btn('Voltar','backup()','','link'):allow?btn('Restaurar uma cópia','backup(true)','','link'):'<small>A restauração requer um painel vazio com as bases originais. Online, apenas o administrador pode restaurar.</small>')+'<br>';
  if(!modal.open)modal.showModal();
  modal.querySelector('form').onsubmit=async e=>{
@@ -464,8 +445,8 @@ function shiftYear(n){year+=n;content()}
 
 // Ações permitidas pela interface. Nenhum atributo HTML é executado como código.
 const commands=new Map(Object.entries({
- go,edit,removeItem,renew,seeMonth,seeBase,shiftYear,move,toggle,logout,access,
- backup,changeAccess,sync,online,csv,exportExcel,privacy,
+ go,edit,removeItem,renew,seeMonth,seeBase,shiftYear,move,toggle,logout,
+ backup,sync,online,csv,exportExcel,privacy,
  'modal.close':()=>modal.close(),'window.print':()=>window.print()
 }));
 function dispatch(action){
@@ -474,7 +455,7 @@ function dispatch(action){
  const args=m[2]?m[2].split(',').map(v=>{
   if(/^-?\d+$/.test(v))return Number(v);
   if(v==='true')return true;
-  if(v==="'signup'"||v==="'recover'")return v.slice(1,-1);
+  if(v==="'recover'")return v.slice(1,-1);
   throw Error('Ação inválida.');
  }):[];
  return commands.get(m[1])(...args)
@@ -503,7 +484,7 @@ window.addEventListener('pageshow',e=>{if(e.persisted)checkIdle()});
 function privacy(){
  modal.innerHTML='<div class="between"><h2>Privacidade e segurança</h2>'+btn('','modal.close()','close','plain','Fechar')+'</div>'+
  '<section class="notice"><h3>Finalidade</h3><p>Este é um painel de uso interno para organizar férias nas bases PDT, PDS e BDC. A equipe usa os dados para acompanhar períodos, saldos e vencimentos.</p>'+
- '<h3>Dados e acesso</h3><p>O Supabase autentica a conta com e-mail e senha. A senha é exclusiva deste aplicativo. O painel não solicita a senha do seu e-mail ou de outros serviços. O administrador autoriza os e-mails que podem acessar a equipe.</p>'+
+ '<h3>Dados e acesso</h3><p>O Supabase autentica a conta com e-mail e senha. A senha é exclusiva deste aplicativo. O painel não solicita a senha do seu e-mail ou de outros serviços. O administrador gerencia os usuários no Supabase Auth. O acesso de novos usuários é feito por convite.</p>'+
  '<p>Os usuários autorizados podem consultar, editar e exportar nomes, matrículas, funções, bases, saldos e datas de férias de toda a equipe. Arquivos Excel, CSV e PDF contêm dados pessoais. Guarde-os em local protegido e compartilhe apenas com pessoas autorizadas.</p>'+
  '<h3>Armazenamento</h3><p>A Vercel hospeda o site. O Supabase mantém as contas e os registros do painel. A sessão do painel fica na memória da aba e é encerrada por inatividade após 30 minutos. Em computador compartilhado, clique em Sair antes de fechar a aba.</p>'+
  '<p>Os registros permanecem no banco até sua exclusão. Revogar um acesso não apaga dados nem cópias baixadas. Para consultar, corrigir ou solicitar exclusão de dados, procure o responsável pela gestão de férias da sua base pelo canal interno da equipe.</p>'+
