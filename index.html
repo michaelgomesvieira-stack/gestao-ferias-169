@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gestão de Férias | CGB</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f6f7;color:#272527;font:15px/1.45 "Segoe UI",Arial,sans-serif;--red:#911c3b;--line:#e9e5e7;--side:clamp(230px,17vw,310px)}
+button,input,select{font:inherit;color:inherit;border:1px solid #dfdbde;border-radius:9px;padding:9px 13px;background:white;min-width:0}
+button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:9px;font-weight:500;transition:.15s}
+button:hover{background:#f5ecef;color:var(--red)}button:active{transform:translateY(1px)}
+.primary,nav button.active{color:white;background:var(--red);border-color:transparent;box-shadow:0 2px 4px #67162a15}.primary:hover{background:#73122c;color:white}
+svg{width:18px;height:18px;flex:none;vertical-align:middle}.logo{width:114px;height:auto;display:block}
+h1,h2,h3,p{margin:0}h1{font-size:32px;letter-spacing:-1px;line-height:1.2}h2{font-size:25px}h3{font-size:17px}p,small,.muted{color:#716d70}p{margin-top:5px}small{font-size:13px;display:block}
+.flex,.between,header,.tools{display:flex;align-items:center;gap:12px}.between{justify-content:space-between}.tools{flex-wrap:wrap;margin-bottom:18px}
+.link,.plain,nav button{border:none;background:none;padding:7px}.link{color:var(--red);font-weight:600}.plain{border-radius:7px}
+.login{display:grid;grid-template-columns:1fr 1fr;min-height:100dvh}.hero{background:linear-gradient(132deg,#494343,#660c1f 56%,#921d3b);color:white;display:flex;flex-direction:column;justify-content:space-between;padding:6.5% 6%}.hero .logo{background:white;padding:16px 24px;width:168px;border-radius:15px}.hero h1{font-size:40px;letter-spacing:0}.hero p{font-size:18px;color:#fffe;margin-top:20px;max-width:470px}.hero footer{color:#fffd}
+.access{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:32px 22px}.access form{width:min(100%,422px)}.access .logo{width:143px;margin-bottom:32px}.access p{margin-bottom:25px}
+label{display:grid;gap:5px;margin:16px 0;font-size:14px}input,select{width:100%;height:43px;font-size:15px}input:focus,select:focus{outline:2px solid #941c3b44;border-color:var(--red)}
+.access .primary,.demo{width:100%}.demo{border-color:#999}.or{text-align:center;color:#777;margin:14px}.error{color:#af1831;margin:10px 0;font-size:14px}
+aside{position:fixed;inset:0 auto 0 0;width:var(--side);background:white;border-right:1px solid var(--line);padding:30px 10px;z-index:4;overflow:auto}
+.brand{padding:0 10px;font-weight:600;font-size:13px;letter-spacing:1px}.brand svg{margin-bottom:12px}.brand small{margin:38px 0 8px;font-weight:400;letter-spacing:0}
+nav button{display:flex;justify-content:flex-start;width:100%;padding:11px 10px;margin-bottom:5px;color:#504c4f;text-align:left}
+main{margin-left:var(--side)}.fold aside{display:none}.fold main{margin:0}
+header{height:68px;background:white;border-bottom:1px solid var(--line);padding:0 2vw;position:sticky;top:0;z-index:2}header .logo{width:73px}.crumb{padding-left:14px;border-left:1px solid var(--line)}.user{margin-left:auto;max-width:25vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}header button{font-size:14px;padding:7px 12px}
+article{padding:36px 2.2vw;max-width:1840px;margin:auto}.heading{align-items:flex-end;margin-bottom:26px}
+.stats,.panels{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:26px}.panels{grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}.wide{grid-column:span 2}
+.card{background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 18px #39212b08,0 2px 4px #39212b06;min-width:0;overflow:hidden}
+.stat{display:block;text-align:left;position:relative;padding:22px 66px 22px 21px;min-height:152px;font-weight:400;color:#585457}.stat b{display:block;font-size:34px;line-height:1.25;color:#222;margin:7px 0 2px}
+.tile{background:#f6ebee;color:var(--red);width:45px;height:45px;border-radius:13px;display:inline-grid;place-items:center}.tile svg{width:23px;height:23px}.stat .tile{position:absolute;top:21px;right:20px}.blue{background:#edf2f6;color:#416783}.green{color:#21724b;background:#e9f4ee}.gold{color:#ae6811;background:#fbf0e3}
+.cap,.row{padding:19px 22px;border-bottom:1px solid var(--line)}.row{padding-block:13px}.row:last-child{border:none}.pad{padding:22px}.track{height:9px;background:#f1efef;border-radius:10px;overflow:hidden;margin:8px 0 22px}.track div{background:var(--red);height:100%}
+.plot{height:240px;position:relative;display:flex;margin:32px 26px 50px 55px;border-bottom:1px solid #eee}.gridline{position:absolute;width:100%;border-top:1px solid #eee}.gridline span{position:absolute;right:102%;top:-10px;color:#777;font-size:13px}.bar{flex:1;position:relative;display:flex;align-items:end;justify-content:center}.bar div{width:52%;max-width:46px;background:linear-gradient(#a82648,#811630);border-radius:6px 6px 0 0;text-align:center;color:white;font-size:12px}.bar span{position:absolute;top:104%;font-size:13px;color:#686368}.blank{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);white-space:nowrap;background:white;border:1px solid var(--line);border-radius:28px;padding:10px 17px;box-shadow:0 4px 9px #33222209;color:#706d70}
+.empty{text-align:center;padding:42px 16px}.empty .tile{display:grid;margin:0 auto 14px;border-radius:50%}.empty p{margin-bottom:12px}
+.tools>*{width:auto;max-width:100%}.tools input[type=search]{flex:1;min-width:160px}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;text-align:left;font-size:14px}td,th{padding:14px 16px;border-bottom:1px solid var(--line);white-space:nowrap}th{background:#faf9fa;font-weight:600;color:#665f62}tr:last-child td{border:none}.tag{display:inline-block;padding:4px 9px;border-radius:20px;font-size:13px}.red{color:var(--red);background:#fae9ec}
+dialog{border:none;border-radius:16px;padding:26px;width:min(480px,94vw);color:inherit;box-shadow:0 10px 60px #0002}dialog::backdrop,.veil{background:#24151b66}.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cols label{margin:0 0 14px}.end{justify-content:flex-end;margin-top:20px}.veil{display:none}#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#33282e;color:white;border-radius:10px;padding:12px 20px;z-index:8}
+.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}.day{min-height:100px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px}.today{background:#fff2f5;box-shadow:inset 0 0 0 1px var(--red)}.day button{display:block;width:100%;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px;padding:4px;border:none;border-radius:4px;margin:3px 0}.weekday{text-align:center;padding:12px 0;font-weight:bold}
+@media(max-width:1250px){.stats,.panels{gap:14px}.stat{padding:16px}.stat .tile{width:34px;height:34px;top:49px;right:13px}.stat .tile svg{width:19px}.stat b{margin-top:14px}.crumb{font-size:13px}}
+@media(max-width:1050px){aside{display:none}.fold aside{display:block}.fold .veil{display:block;position:fixed;inset:0;z-index:3}main{margin:0}.stat{font-size:14px}article{padding:24px 18px}}
+@media(max-width:760px){.login{display:block}.hero{padding:24px}.hero h1{font-size:26px}.hero br,.hero .logo,.hero footer,.crumb,.user{display:none}.stat{display:flex;align-items:flex-start;justify-content:flex-start;flex-direction:column;gap:0}.stat b{margin-top:auto}.stat .tile{top:44px!important}.stat small{min-height:35px}.hero p{font-size:14px;margin-top:8px}.access .logo{width:102px;margin-bottom:16px}header{height:56px;gap:7px;padding:0 12px}header .logo{margin-right:auto}.stats{grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.panels{display:block}.panels .card{margin-bottom:14px}.heading{align-items:flex-start;flex-direction:column;margin-bottom:18px}article{padding:20px 12px}h1{font-size:26px}.stat{padding:13px;font-size:13px;min-height:140px}.stat b{font-size:28px}.stat small{font-size:12px}.stat .tile{top:48px;right:10px;width:29px;height:29px}.plot{height:180px;margin:26px 10px 36px 30px}.bar span{font-size:10px}.blank{font-size:13px}.cap,.pad{padding:16px}.day{padding:2px;min-height:68px;font-size:12px}.day button{font-size:10px;padding:2px}.tools{gap:8px}.tools select{flex:1;min-width:120px}.cols{grid-template-columns:1fr;gap:0}dialog{padding:18px}input,select{font-size:16px}.weekday{font-size:12px}}
+@media print{aside,header,.tools,button,.veil{display:none!important}main{margin:0}article{padding:0}.scroll{overflow:visible}.card{box-shadow:none}td,th{padding:5px;white-space:normal;font-size:10px}}
+dialog{max-height:92dvh;overflow:auto;padding-bottom:0}
+dialog form>.end{position:sticky;bottom:0;background:white;padding:12px 0 18px;z-index:1}
+dialog .error:not(:empty){padding:10px;background:#fff1f3;border-radius:8px}
+#toast{width:max-content;max-width:92vw;text-align:center}
+.dot{background:#31845b;width:9px;height:9px;border-radius:50%}.clickable{cursor:pointer}.clickable:hover{color:var(--red);background:#fbf4f6}.blank{pointer-events:none}.cap .plain{margin-left:8px;padding:0 6px;font-size:18px}
+@media(max-width:760px){.access{padding-top:18px}.access p{margin-bottom:12px}.access label{margin:10px 0}.access .or{margin:7px 0}}
+</style>
+<body><div id="app"></div><dialog id="modal"></dialog><div id="toast" hidden></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),app=$('#app'),modal=$('#modal');
+const paths={
+menu:'M3 4h18v16H3zM9 4v16',dash:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+people:'M15 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M12 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M16 3a4 4 0 0 1 0 8M17 14q5 1 5 7',
+cal:'M3 5h18v16H3zM7 3v4m10-4v4M3 10h18M8 15l3 3 5-5',
+plan:'M10 21H3V5h17v5M7 3v4m9-4v4M3 10h12M22 17a5 5 0 1 1-10 0 5 5 0 1 1 10 0M17 14v3l2 1',
+base:'M3 21V9h5V3h10v9h3v9zM8 9v12m4-14h2m-2 4h2m-2 10v-6h3v6',
+bell:'M3 18q3-3 3-9a6 6 0 0 1 12 0q0 6 3 9zM10 21q2 2 4 0M4 3L2 7m18-4 2 4',
+report:'M5 2h10l5 5v15H5zM14 2v6h6M9 12h7m-7 4h7',
+alert:'M10.3 4a2 2 0 0 1 3.4 0l8.2 14a2 2 0 0 1-1.7 3H3.8a2 2 0 0 1-1.7-3zM12 9v5m0 3h.01',
+palm:'M10 22q5-6 3-13Q5 9 4 16q-3-8 6-9Q6 4 2 6q4-7 11 0 6-5 9 2l-7 1q7 0 6 7l-7-6M14 12q3 5 0 10z',
+exit:'M10 3H4v18h6M9 12h13m-5-5 5 5-5 5',chart:'M4 3v18h17M9 16V9m5 7V5m5 11v-4',
+edit:'M3 21l1-5L17 3l4 4L8 20zM14 6l4 4',del:'M3 6h18m-15 0 1 15h10l1-15M9 6V3h6v3m-5 4v7m4-7v7',
+shield:'M12 2l8 4v6q0 6-8 10-8-4-8-10V6zM9 12l2 2 4-4',plus:'M12 4v16M4 12h16',close:'M6 6l12 12M18 6 6 18'};
+const icon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[k]+'"/></svg>';
+const logo='<svg class="logo" role="img" aria-label="CGB" viewBox="0 0 144 56"><path fill="#941537" fill-rule="evenodd" d="M21 0 40 19V37L21 56 2 37V19ZM21 18 11 28 21 38 31 28Z"/><path fill="#690923" d="M2 19 21 0 40 19 31 28 21 18 11 28ZM2 37 11 28 21 38 31 28 40 37 21 56Z"/><text x="46" y="44" textLength="96" lengthAdjust="spacingAndGlyphs" font-family="Arial,sans-serif" font-weight="1000" font-style="italic" font-size="44" stroke="#414041" stroke-width="1.8" fill="#414041">CGB</text></svg>';
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const btn=(t,act,ic='',cl='primary',title='')=>'<button type="button" class="'+cl+'" onclick="'+act+'" '+(title?'title="'+title+'" aria-label="'+title+'"':'')+'>'+(ic?icon(ic):'')+t+'</button>';
+const field=(label,key,value='',type='text',attrs='required')=>'<label>'+label+'<input name="'+key+'" type="'+type+'" value="'+esc(value)+'" '+attrs+'></label>';
+const seed=()=>({bases:[['PDT','Presidente Dutra'],['PDS','Pedreiras'],['BDC','Barra do Corda']].map(([code,name],id)=>({code,name,id:id+1})),people:[],plans:[],next:4});
+const demoKey='cgb.ferias.demo.v1';
+let demoRaw=null;
+function persistLocal(k,value,previous){
+ try{
+  if(localStorage.getItem(k)!==previous)throw Error('Os dados mudaram em outra aba. Reabra o painel antes de editar.');
+  localStorage.setItem(k,value);
+  if(localStorage.getItem(k)!==value)throw Error('Não foi possível confirmar a gravação. Tente novamente.');
+ }catch(err){
+  if(err.name==='QuotaExceededError')throw Error('Sem espaço para salvar. Libere espaço no navegador e tente novamente.');
+  if(err.name==='SecurityError')throw Error('Armazenamento bloqueado. Abra o HTML baixado no Chrome ou Edge e permita o armazenamento local.');
+  throw err
+ }
+}
+let db,account,key,salt,raw,page=0,timer,busy=false;
+function toast(t){clearTimeout(timer);$('#toast').textContent=t;$('#toast').hidden=false;timer=setTimeout(()=>$('#toast').hidden=true,3500)}
+const bytes=s=>new TextEncoder().encode(s),encode=a=>btoa(Array.from(new Uint8Array(a),v=>String.fromCharCode(v)).join('')),decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),random=n=>crypto.getRandomValues(new Uint8Array(n));
+async function save(next){
+ if(session)return saveOnline(next);
+ if(account){
+ const iv=random(12),data=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,bytes(JSON.stringify(next)));
+ if(localStorage.getItem(account)!==raw)throw Error('A conta mudou em outra aba. Saia e entre novamente.');
+ const value=JSON.stringify({salt:encode(salt),iv:encode(iv),data:encode(data)});
+ persistLocal(account,value,raw);raw=value
+ }else{
+ const value=JSON.stringify(next);
+ persistLocal(demoKey,value,demoRaw);demoRaw=value
+ }
+ db=next
+}
+function login(create=false){if(busy)return;resetOnline();
+ account=key=salt=db=raw=null;document.body.className='';
+ app.innerHTML='<div class="login"><section class="hero">'+logo+'<div><h1>Gestão de Férias <br>CGB</h1><p>Controle e programação de férias dos colaboradores das bases PDT, PDS e BDC.</p></div><footer class="flex">'+icon('shield')+' Acesso local neste navegador</footer></section><section class="access"><form>'+logo+'<h2>'+(create?'Criar conta local':'Entrar localmente')+'</h2><p>'+(create?'Os dados ficam neste navegador. Guarde sua senha, pois não há recuperação por e-mail.':'Use seu e-mail e senha para acessar o sistema.')+'</p>'+field('E-mail','email','','email')+field(create?'Senha (mínimo de 8 caracteres)':'Senha','pass','','password','required minlength="8"')+(create?field('Confirme a senha','confirm','','password'):'')+'<div class="error" role="alert"></div><button class="primary">'+(create?'Criar e entrar':'Entrar')+'</button><div class="or">ou</div>'+btn('Explorar demonstração','demo()','dash','demo')+'<small style="margin-top:9px">A demonstração salva neste navegador sem senha. Para dados reais, crie uma conta local.</small><div class="tools" style="margin:18px 0 0">'+btn(create?'Voltar para entrar':'Criar conta','login('+!create+')','','link')+btn('Como funciona o acesso?','help()','','link')+btn('Voltar ao painel online','online()','','link')+'</div></form></section></div>';
+ $('form').onsubmit=async e=>{
+ e.preventDefault();if(busy)return;busy=true;const f=e.target,v=Object.fromEntries(new FormData(f));f.querySelector('button').disabled=true;
+ try{
+ if(!globalThis.crypto?.subtle)throw Error('Abra o arquivo no Chrome ou Edge, localmente ou em HTTPS.');
+ account='cgb.ferias.v1:'+v.email.trim().toLowerCase();raw=localStorage.getItem(account);
+ if(create&&raw)throw Error('Já existe uma conta local com esse e-mail.');
+ if(!create&&!raw)throw Error('Conta não encontrada neste navegador. Clique em Criar conta.');
+ if(create&&v.pass!==v.confirm)throw Error('As senhas não coincidem.');
+ const record=JSON.parse(raw);salt=create?random(16):decode(record.salt);
+ const material=await crypto.subtle.importKey('raw',bytes(v.pass),'PBKDF2',false,['deriveKey']);
+ key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+ if(create)await save(seed());else db=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:decode(record.iv)},key,decode(record.data))));
+ go(0)
+ }catch(err){f.querySelector('.error').textContent=err.name==='Error'?err.message:'Senha incorreta ou armazenamento local indisponível.'}
+ finally{busy=false;f.querySelector('button').disabled=false}
+ }
+}
+function help(){modal.innerHTML='<h2>Acesso local</h2><p>Crie uma conta com uma senha exclusiva para este arquivo. O e-mail identifica a conta e não é verificado. Não há login Google nem redefinição de senha.</p><p>Use sempre o mesmo navegador, perfil e caminho do arquivo. Limpar os dados do navegador pode apagar os registros. Exporte os relatórios regularmente. Use dados fictícios para testar.</p><p>A demonstração mantém as alterações neste navegador sem exigir senha. Use uma conta para registros pessoais.</p><div class="flex end">'+btn('Entendi','modal.close()')+'</div>';modal.showModal()}
+const pad=n=>String(n).padStart(2,'0'),iso=d=>[d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-'),today=()=>iso(new Date()),add=(s,n)=>new Date(Date.parse(s)+86400000*n).toISOString().slice(0,10),diff=(a,b)=>(Date.parse(a)-Date.parse(b))/86400000,fmt=s=>s?s.split('-').reverse().join('/'):'—';
+const months='Jan Fev Mar Abr Mai Jun Jul Ago Set Out Nov Dez'.split(' '),titles=['Dashboard','Funcionários','Programação de férias','Calendário','Bases','Alertas','Relatórios'],icons=['dash','people','plan','cal','base','bell','report'],states=['Programada','Em férias','Concluída','A programar','Vencida'];
+const person=id=>db.people.find(p=>p.id===id),base=id=>db.bases.find(b=>b.id===id),status=p=>p.start>today()?0:p.end<today()?2:1;
+const used=(id,cycle,skip)=>db.plans.filter(p=>p.pid===id&&p.cycle===cycle&&p.id!==skip).reduce((a,p)=>a+diff(p.end,p.start)+1,0),balance=p=>p.days-used(p.id,p.cycle);
+const pending=()=>db.people.filter(p=>balance(p)>0),alerts=()=>pending().filter(p=>diff(p.due,today())<=90).sort((a,b)=>a.due.localeCompare(b.due));
+function demo(){
+ if(busy)return;account=null;
+ try{
+ demoRaw=localStorage.getItem(demoKey);
+ if(demoRaw!==null){db=JSON.parse(demoRaw);go(0);return}
+ }catch(err){$('.error').textContent='Não foi possível abrir os dados locais. Baixe o HTML e abra no navegador com armazenamento permitido.';return}
+ db=seed();
+ const names=['Ana Martins','Bruno Almeida','Carla Reis','Diego Lopes','Elisa Moura','Felipe Costa','Gisele Rocha','Hugo Santos','Iara Silva','João Lima','Lara Alves','Mateus Cruz'];
+ names.forEach((name,i)=>{const p={name,id:db.next++,base:[1,2,3,1,1,2][i%6],reg:'CGB-'+(101+i),role:i%2?'Técnico':'Analista',days:30,cycle:1,due:add(today(),[80,190,156,-5,25,61,210,240,220,260,310,322][i])};db.people.push(p);
+ const n=[-8,16,45,null,null,null,-105,-65,70,102,-170,16][i];if(n!==null)db.plans.push({id:db.next++,pid:p.id,start:add(today(),n),end:add(today(),n+29),cycle:1,due:p.due})});go(0)
+}
+let filter=0,query='',state='',month,year;
+function go(n,s=''){
+ page=n;filter=0;query='';state=s;month=new Date().getMonth();year=new Date().getFullYear();
+ if(innerWidth<=1050)document.body.classList.remove('fold');render();window.scrollTo(0,0)
+}
+const empty=(t,d,k='alert',action='')=>'<div class="empty"><span class="tile">'+icon(k)+'</span><b>'+t+'</b><p>'+d+'</p>'+action+'</div>';
+const panel=(t,d,body,wide=false)=>'<section class="card '+(wide?'wide':'')+'"><div class="cap"><h3>'+t+'</h3><small>'+d+'</small></div>'+body+'</section>';
+const schedule=()=>btn('Programar férias','edit(2)','plan'),newPerson=()=>btn('Novo funcionário','edit(1)','plus');
+function render(){
+ const buttons=[schedule,newPerson,schedule,schedule,()=>btn('Nova base','edit(4)','plus'),()=>'',()=>btn('Exportar Excel','exportExcel()','report')];
+ const subs=['Visão geral das férias dos colaboradores da CGB Energia.','Gerencie os colaboradores e o saldo do ciclo atual.','Consulte e ajuste os períodos de férias.','Veja quem estará de férias em cada dia.','Gerencie as unidades da empresa.','Saldos a programar com vencimento em até 90 dias ou já vencidos.','Períodos registrados e saldos a programar por funcionário.'];
+ app.innerHTML='<div class="veil" onclick="toggle()"></div><aside><div class="brand">'+logo+'GESTÃO DE FÉRIAS<small>Menu</small></div><nav>'+titles.map((t,i)=>btn(t,'go('+i+')',icons[i],page===i?'active':'')).join('')+(admin?btn('Gerenciar acessos','access()','shield',''):'')+btn('Cópia de segurança','backup()','report','')+(session?'<button onclick="sync(true)" title="Sincronizar agora"><span class="dot"></span><span id="sync">Sincronizar</span></button>':'')+'</nav></aside><main><header>'+btn('','toggle()','menu','plain','Alternar menu')+logo+'<div class="crumb">Gestão de Férias / <b>'+titles[page]+'</b></div><span class="user muted">'+(session?'Online · '+esc(session.email):account?esc(account.split(':').slice(1).join(':')):'Demonstração • salvo localmente')+'</span>'+btn('','go(5)','bell','plain','Alertas de vencimento')+btn('Sair','logout()','exit','')+'</header><article><div class="between heading"><div><h1>'+titles[page]+'</h1><p>'+subs[page]+'</p></div>'+buttons[page]()+'</div><div id="controls"></div><div id="content"></div></article></main>';
+ controls();content()
+}
+function toggle(){document.body.classList.toggle('fold')}
+function logout(){
+ if(busy)return;
+ if(session){request('/auth/v1/logout?scope=local','POST',null,session.token).catch(()=>{});online()}else login()
+}
+function dashboard(){
+ const a=alerts(),left=pending(),counts=[0,1,2].map(i=>db.plans.filter(p=>status(p)===i).length).concat([left.filter(p=>p.due>=today()).length,left.filter(p=>p.due<today()).length]);
+ const cards=[['Colaboradores',db.people.length,'Cadastrados em todas as bases','people','','go(1)'],['Férias programadas',counts[0],'Com período já definido','cal','blue','go(2,0)'],['Em férias agora',counts[1],'Colaboradores afastados hoje','palm','green','go(2,1)'],['Próximas do vencimento',a.length,'Vencidas ou vencendo em até 90 dias','alert','gold','go(5)']];
+ const data=months.map((m,i)=>db.plans.filter(p=>p.start.startsWith(year+'-'+pad(i+1))).length),step=Math.max(1,Math.ceil(Math.max(...data)/4));
+ const plot='<div class="plot">'+[1,2,3,4].map(i=>'<div class="gridline" style="bottom:'+25*i+'%"><span>'+step*i+'</span></div>').join('')+data.map((n,i)=>'<div class="bar clickable" tabindex="0" role="button" onclick="seeMonth('+i+')" title="'+months[i]+': '+n+'"><div style="height:'+25*n/step+'%">'+(n||'')+'</div><span>'+months[i]+'</span></div>').join('')+(data.some(Boolean)?'':'<div class="blank">'+icon('chart')+' Sem férias registradas</div>')+'</div>';
+ const bases=db.bases.map(b=>{const n=db.people.filter(p=>p.base===b.id).length;return '<div class="between clickable" role="button" tabindex="0" onclick="seeBase('+b.id+')"><b>'+esc(b.code)+'</b>'+n+'</div><div class="track"><div style="width:'+100*n/(db.people.length||1)+'%"></div></div>'}).join('');
+ return '<div class="stats">'+cards.map(([t,n,d,k,c,act])=>'<button class="card stat" onclick="'+act+'"><span class="tile '+c+'">'+icon(k)+'</span>'+t+'<b>'+n+'</b><small>'+d+'</small></button>').join('')+'</div><div class="panels">'+panel('Férias por mês','Início das férias em '+year+btn('‹','shiftYear(-1)','','plain','Ano anterior')+btn('›','shiftYear(1)','','plain','Próximo ano'),plot,true)+panel('Colaboradores por base','Distribuição do quadro','<div class="pad">'+bases+'</div>')+panel('Férias por situação','Períodos e saldos pendentes',states.map((s,i)=>'<div class="between row clickable" role="button" tabindex="0" onclick="go(6,'+i+')">'+s+'<b>'+counts[i]+'</b></div>').join(''))+panel('Alertas de vencimento','Férias que exigem atenção',a.length?a.slice(0,4).map(p=>'<div class="row between"><div><b>'+esc(p.name)+'</b><small>'+esc(base(p.base).code)+' · '+balance(p)+' dias a programar</small></div>'+warning(p)+'</div>').join('')+btn('Ver todos os alertas','go(5)','','link'):empty('Nenhum alerta no momento','Não há saldos próximos do vencimento.'),true)+'</div>'
+}
+function warning(p){const n=diff(p.due,today());return '<span class="tag '+(n<0?'red':'gold')+'">'+(n<0?'Vencida há '+(-n)+' dia(s)':n?'Vence em '+n+' dia(s)':'Vence hoje')+'</span>'}
+const options=(items,v)=>items.map(([id,t])=>'<option value="'+id+'" '+(String(id)===String(v)?'selected':'')+'>'+esc(t)+'</option>').join('');
+const bases=()=>db.bases.map(b=>[b.id,b.code+' · '+b.name]);
+function controls(){
+ if(!page||page===4)return;
+ let html=page===3?btn('‹','move(-1)','','','Mês anterior')+'<b>'+months[month]+' '+year+'</b>'+btn('›','move(1)','','','Próximo mês')+btn('Hoje','go(3)','','link'):'<input type="search" value="'+esc(query)+'" placeholder="Buscar nome ou matrícula" aria-label="Buscar funcionário" oninput="query=this.value;content()">';
+ html+='<select aria-label="Base" onchange="filter=+this.value;content()">'+options([[0,'Todas as bases'],...bases()],filter)+'</select>';
+ if(page===2||page===6)html+='<select aria-label="Situação" onchange="state=this.value;content()">'+options([['','Todas as situações'],...states.slice(0,page===2?3:5).map((s,i)=>[i,s])],state)+'</select>';
+ html+=btn('Limpar filtros','go('+page+')','','link');
+ if(page===6)html+=btn('CSV','csv()','report','')+btn('Imprimir / PDF','window.print()','report','');
+ $('#controls').innerHTML='<div class="tools">'+html+'</div>'
+}
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const match=p=>(!filter||p.base===filter)&&norm(p.name+' '+p.reg).includes(norm(query.trim()));
+const actions=(type,id)=>btn('','edit('+type+','+id+')','edit','plain','Editar')+btn('','removeItem('+type+','+id+')','del','plain','Excluir');
+const table=(head,rows)=>'<div class="card scroll">'+(rows.length?'<table><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table>':empty('Nenhum registro encontrado',db.people.length?'Confira os filtros ou adicione um novo registro.':'Cadastre um funcionário para começar.',icons[page],db.people.length||page===1?'':newPerson()))+'</div>';
+const planList=()=>db.plans.filter(x=>match(person(x.pid))&&(state===''||+state===status(x))).sort((a,b)=>a.start.localeCompare(b.start));
+const who=p=>'<b>'+esc(p.name)+'</b><small>'+esc(p.reg)+' · '+esc(base(p.base).code)+'</small>';
+const tag=i=>'<span class="tag '+['blue','green','muted','gold','red'][i]+'">'+states[i]+'</span>';
+function content(){
+ let html='';
+ if(!page)html=dashboard();
+ if(page===1)html=table(['Funcionário','Função','Vencimento','Saldo a programar','Ciclo','Ações'],db.people.filter(match).map(p=>[who(p),esc(p.role)||'—',fmt(p.due),balance(p)+' de '+p.days+' dias',p.cycle,btn(balance(p)?'Programar':'Novo ciclo',balance(p)?'edit(2,0,'+p.id+')':'renew('+p.id+')','','link')+actions(1,p.id)]));
+ if(page===2)html=table(['Funcionário','Início','Fim','Dias','Situação','Ações'],planList().map(x=>[who(person(x.pid)),fmt(x.start),fmt(x.end),diff(x.end,x.start)+1,tag(status(x)),actions(2,x.id)]));
+ if(page===3)html=calendar();
+ if(page===4)html=table(['Sigla','Base','Funcionários','Ações'],db.bases.map(b=>[esc(b.code),esc(b.name),db.people.filter(p=>p.base===b.id).length,actions(4,b.id)]));
+ if(page===5)html=table(['Funcionário','Vencimento','Saldo','Prazo','Ação'],alerts().filter(match).map(p=>[who(p),fmt(p.due),balance(p)+' dias',warning(p),btn('Programar','edit(2,0,'+p.id+')','plan','link')]));
+ if(page===6){let [head,...rows]=report();html=table(head,rows.map(r=>r.map(esc)))+'<p>'+rows.length+' registro(s) · “Dias” indica a duração do período ou o saldo pendente.</p>'}
+ $('#content').innerHTML=html
+}
+function move(n){const d=new Date(year,month+n,1);year=d.getFullYear();month=d.getMonth();controls();content()}
+function calendar(){
+ const first=new Date(year,month,1),offset=first.getDay(),last=new Date(year,month+1,0).getDate(),plans=planList();
+ let h='<div class="card calendar">'+('Dom Seg Ter Qua Qui Sex Sáb'.split(' ').map(t=>'<div class="weekday">'+t+'</div>').join(''));
+ for(let i=1-offset;i<=Math.ceil((offset+last)/7)*7-offset;i++){
+ const d=iso(new Date(year,month,i));h+='<div class="day '+(d===today()?'today':'')+'">'+(i<1||i>last?'':i+plans.filter(x=>x.start<=d&&x.end>=d).map(x=>btn(esc(person(x.pid).name),'edit(2,'+x.id+')','',['blue','green','red'][status(x)],esc(person(x.pid).name))).join(''))+'</div>'
+ }
+ return h+'</div><p>Selecione um nome para consultar o período.</p>'
+}
+function report(){
+ const row=(p,x)=>[p.reg,p.name,base(p.base).code,x?.cycle||p.cycle,fmt(x?.due||p.due),fmt(x?.start),fmt(x?.end),x?diff(x.end,x.start)+1:balance(p),states[x?status(x):p.due<today()?4:3]];
+ return [['Matrícula','Nome','Base','Ciclo','Vencimento','Início','Fim','Dias','Situação'],...planList().map(x=>row(person(x.pid),x)),...pending().filter(match).filter(p=>state===''||+state===(p.due<today()?4:3)).map(p=>row(p))]
+}
+// Pacote Open XML gerado localmente, sem enviar o relatório a serviços externos.
+function excelZip(files){
+ const chunks=[],directory=[],crcTable=Uint32Array.from({length:256},(_,v)=>{
+  for(let i=0;i<8;i++)v=(v>>>1)^((v&1)?0xedb88320:0);
+  return v
+ });
+ const pack=(...fields)=>{
+  const buf=new Uint8Array(fields.reduce((n,[size])=>n+size,0)),view=new DataView(buf.buffer);
+  let pos=0;
+  for(const [size,v] of fields){if(size===2)view.setUint16(pos,v,true);else view.setUint32(pos,v,true);pos+=size}
+  return buf
+ };
+ let offset=0,dirLength=0;
+ for(const [path,xml] of Object.entries(files)){
+  const name=bytes(path),data=bytes(xml);
+  let crc=0xffffffff;
+  for(const x of data)crc=crcTable[(crc^x)&255]^(crc>>>8);
+  const common=[[2,20],[2,0],[2,0],[2,0],[2,33],[4,~crc],[4,data.length],[4,data.length],[2,name.length],[2,0]];
+  const local=pack([4,0x04034b50],...common);
+  const central=pack([4,0x02014b50],[2,20],...common,[2,0],[2,0],[2,0],[4,0],[4,offset]);
+  chunks.push(local,name,data);directory.push(central,name);
+  offset+=local.length+name.length+data.length;dirLength+=central.length+name.length
+ }
+ const count=Object.keys(files).length;
+ const end=pack([4,0x06054b50],[2,0],[2,0],[2,count],[2,count],[4,dirLength],[4,offset],[2,0]);
+ return new Blob([...chunks,...directory,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})
+}
+function makeWorkbook(rows){
+ // Modelo com tabela, estilos, filtros e cabeçalho congelado.
+ const files={"docProps/app.xml": "<Properties xmlns=\"http://schemas.openxmlformats.org/officeDocument/2006/extended-properties\"><Application>Microsoft Excel Compatible / Openpyxl 3.1.5</Application><AppVersion>3.1</AppVersion></Properties>", "docProps/core.xml": "<cp:coreProperties xmlns:cp=\"http://schemas.openxmlformats.org/package/2006/metadata/core-properties\"><dc:creator xmlns:dc=\"http://purl.org/dc/elements/1.1/\">openpyxl</dc:creator><dcterms:created xmlns:dcterms=\"http://purl.org/dc/terms/\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"dcterms:W3CDTF\">2026-12-13T13:45:49Z</dcterms:created><dcterms:modified xmlns:dcterms=\"http://purl.org/dc/terms/\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"dcterms:W3CDTF\">2026-12-13T13:45:49Z</dcterms:modified></cp:coreProperties>", "xl/theme/theme1.xml": "<?xml version=\"1.0\"?>\n<a:theme xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" name=\"Office Theme\">\n  <a:themeElements>\n    <a:clrScheme name=\"Office\">\n      <a:dk1>\n        <a:sysClr val=\"windowText\" lastClr=\"000000\"/>\n      </a:dk1>\n      <a:lt1>\n        <a:sysClr val=\"window\" lastClr=\"FFFFFF\"/>\n      </a:lt1>\n      <a:dk2>\n        <a:srgbClr val=\"1F497D\"/>\n      </a:dk2>\n      <a:lt2>\n        <a:srgbClr val=\"EEECE1\"/>\n      </a:lt2>\n      <a:accent1>\n        <a:srgbClr val=\"4F81BD\"/>\n      </a:accent1>\n      <a:accent2>\n        <a:srgbClr val=\"C0504D\"/>\n      </a:accent2>\n      <a:accent3>\n        <a:srgbClr val=\"9BBB59\"/>\n      </a:accent3>\n      <a:accent4>\n        <a:srgbClr val=\"8064A2\"/>\n      </a:accent4>\n      <a:accent5>\n        <a:srgbClr val=\"4BACC6\"/>\n      </a:accent5>\n      <a:accent6>\n        <a:srgbClr val=\"F79646\"/>\n      </a:accent6>\n      <a:hlink>\n        <a:srgbClr val=\"0000FF\"/>\n      </a:hlink>\n      <a:folHlink>\n        <a:srgbClr val=\"800080\"/>\n      </a:folHlink>\n    </a:clrScheme>\n    <a:fontScheme name=\"Office\">\n      <a:majorFont>\n        <a:latin typeface=\"Cambria\"/>\n        <a:ea typeface=\"\"/>\n        <a:cs typeface=\"\"/>\n        <a:font script=\"Jpan\" typeface=\"&#xFF2D;&#xFF33; &#xFF30;&#x30B4;&#x30B7;&#x30C3;&#x30AF;\"/>\n        <a:font script=\"Hang\" typeface=\"&#xB9D1;&#xC740; &#xACE0;&#xB515;\"/>\n        <a:font script=\"Hans\" typeface=\"&#x5B8B;&#x4F53;\"/>\n        <a:font script=\"Hant\" typeface=\"&#x65B0;&#x7D30;&#x660E;&#x9AD4;\"/>\n        <a:font script=\"Arab\" typeface=\"Times New Roman\"/>\n        <a:font script=\"Hebr\" typeface=\"Times New Roman\"/>\n        <a:font script=\"Thai\" typeface=\"Tahoma\"/>\n        <a:font script=\"Ethi\" typeface=\"Nyala\"/>\n        <a:font script=\"Beng\" typeface=\"Vrinda\"/>\n        <a:font script=\"Gujr\" typeface=\"Shruti\"/>\n        <a:font script=\"Khmr\" typeface=\"MoolBoran\"/>\n        <a:font script=\"Knda\" typeface=\"Tunga\"/>\n        <a:font script=\"Guru\" typeface=\"Raavi\"/>\n        <a:font script=\"Cans\" typeface=\"Euphemia\"/>\n        <a:font script=\"Cher\" typeface=\"Plantagenet Cherokee\"/>\n        <a:font script=\"Yiii\" typeface=\"Microsoft Yi Baiti\"/>\n        <a:font script=\"Tibt\" typeface=\"Microsoft Himalaya\"/>\n        <a:font script=\"Thaa\" typeface=\"MV Boli\"/>\n        <a:font script=\"Deva\" typeface=\"Mangal\"/>\n        <a:font script=\"Telu\" typeface=\"Gautami\"/>\n        <a:font script=\"Taml\" typeface=\"Latha\"/>\n        <a:font script=\"Syrc\" typeface=\"Estrangelo Edessa\"/>\n        <a:font script=\"Orya\" typeface=\"Kalinga\"/>\n        <a:font script=\"Mlym\" typeface=\"Kartika\"/>\n        <a:font script=\"Laoo\" typeface=\"DokChampa\"/>\n        <a:font script=\"Sinh\" typeface=\"Iskoola Pota\"/>\n        <a:font script=\"Mong\" typeface=\"Mongolian Baiti\"/>\n        <a:font script=\"Viet\" typeface=\"Times New Roman\"/>\n        <a:font script=\"Uigh\" typeface=\"Microsoft Uighur\"/>\n      </a:majorFont>\n      <a:minorFont>\n        <a:latin typeface=\"Calibri\"/>\n        <a:ea typeface=\"\"/>\n        <a:cs typeface=\"\"/>\n        <a:font script=\"Jpan\" typeface=\"&#xFF2D;&#xFF33; &#xFF30;&#x30B4;&#x30B7;&#x30C3;&#x30AF;\"/>\n        <a:font script=\"Hang\" typeface=\"&#xB9D1;&#xC740; &#xACE0;&#xB515;\"/>\n        <a:font script=\"Hans\" typeface=\"&#x5B8B;&#x4F53;\"/>\n        <a:font script=\"Hant\" typeface=\"&#x65B0;&#x7D30;&#x660E;&#x9AD4;\"/>\n        <a:font script=\"Arab\" typeface=\"Arial\"/>\n        <a:font script=\"Hebr\" typeface=\"Arial\"/>\n        <a:font script=\"Thai\" typeface=\"Tahoma\"/>\n        <a:font script=\"Ethi\" typeface=\"Nyala\"/>\n        <a:font script=\"Beng\" typeface=\"Vrinda\"/>\n        <a:font script=\"Gujr\" typeface=\"Shruti\"/>\n        <a:font script=\"Khmr\" typeface=\"DaunPenh\"/>\n        <a:font script=\"Knda\" typeface=\"Tunga\"/>\n        <a:font script=\"Guru\" typeface=\"Raavi\"/>\n        <a:font script=\"Cans\" typeface=\"Euphemia\"/>\n        <a:font script=\"Cher\" typeface=\"Plantagenet Cherokee\"/>\n        <a:font script=\"Yiii\" typeface=\"Microsoft Yi Baiti\"/>\n        <a:font script=\"Tibt\" typeface=\"Microsoft Himalaya\"/>\n        <a:font script=\"Thaa\" typeface=\"MV Boli\"/>\n        <a:font script=\"Deva\" typeface=\"Mangal\"/>\n        <a:font script=\"Telu\" typeface=\"Gautami\"/>\n        <a:font script=\"Taml\" typeface=\"Latha\"/>\n        <a:font script=\"Syrc\" typeface=\"Estrangelo Edessa\"/>\n        <a:font script=\"Orya\" typeface=\"Kalinga\"/>\n        <a:font script=\"Mlym\" typeface=\"Kartika\"/>\n        <a:font script=\"Laoo\" typeface=\"DokChampa\"/>\n        <a:font script=\"Sinh\" typeface=\"Iskoola Pota\"/>\n        <a:font script=\"Mong\" typeface=\"Mongolian Baiti\"/>\n        <a:font script=\"Viet\" typeface=\"Arial\"/>\n        <a:font script=\"Uigh\" typeface=\"Microsoft Uighur\"/>\n      </a:minorFont>\n    </a:fontScheme>\n    <a:fmtScheme name=\"Office\">\n      <a:fillStyleLst>\n        <a:solidFill>\n          <a:schemeClr val=\"phClr\"/>\n        </a:solidFill>\n        <a:gradFill rotWithShape=\"1\">\n          <a:gsLst>\n            <a:gs pos=\"0\">\n              <a:schemeClr val=\"phClr\">\n                <a:tint val=\"50000\"/>\n                <a:satMod val=\"300000\"/>\n              </a:schemeClr>\n            </a:gs>\n            <a:gs pos=\"35000\">\n              <a:schemeClr val=\"phClr\">\n                <a:tint val=\"37000\"/>\n                <a:satMod val=\"300000\"/>\n              </a:schemeClr>\n            </a:gs>\n            <a:gs pos=\"100000\">\n              <a:schemeClr val=\"phClr\">\n                <a:tint val=\"15000\"/>\n                <a:satMod val=\"350000\"/>\n              </a:schemeClr>\n            </a:gs>\n          </a:gsLst>\n          <a:lin ang=\"16200000\" scaled=\"1\"/>\n        </a:gradFill>\n        <a:gradFill rotWithShape=\"1\">\n          <a:gsLst>\n            <a:gs pos=\"0\">\n              <a:schemeClr val=\"phClr\">\n                <a:shade val=\"51000\"/>\n                <a:satMod val=\"130000\"/>\n              </a:schemeClr>\n            </a:gs>\n            <a:gs pos=\"80000\">\n              <a:schemeClr val=\"phClr\">\n                <a:shade val=\"93000\"/>\n                <a:satMod val=\"130000\"/>\n              </a:schemeClr>\n            </a:gs>\n            <a:gs pos=\"100000\">\n              <a:schemeClr val=\"phClr\">\n                <a:shade val=\"94000\"/>\n                <a:satMod val=\"135000\"/>\n              </a:schemeClr>\n            </a:gs>\n          </a:gsLst>\n          <a:lin ang=\"16200000\" scaled=\"0\"/>\n        </a:gradFill>\n      </a:fillStyleLst>\n      <a:lnStyleLst>\n        <a:ln w=\"9525\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\">\n          <a:solidFill>\n            <a:schemeClr val=\"phClr\">\n              <a:shade val=\"95000\"/>\n              <a:satMod val=\"105000\"/>\n            </a:schemeClr>\n          </a:solidFill>\n          <a:prstDash val=\"solid\"/>\n        </a:ln>\n        <a:ln w=\"25400\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\">\n          <a:solidFill>\n            <a:schemeClr val=\"phClr\"/>\n          </a:solidFill>\n          <a:prstDash val=\"solid\"/>\n        </a:ln>\n        <a:ln w=\"38100\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\">\n          <a:solidFill>\n            <a:schemeClr val=\"phClr\"/>\n          </a:solidFill>\n          <a:prstDash val=\"solid\"/>\n        </a:ln>\n      </a:lnStyleLst>\n      <a:effectStyleLst>\n        <a:effectStyle>\n          <a:effectLst>\n            <a:outerShdw blurRad=\"40000\" dist=\"20000\" dir=\"5400000\" rotWithShape=\"0\">\n              <a:srgbClr val=\"000000\">\n                <a:alpha val=\"38000\"/>\n              </a:srgbClr>\n            </a:outerShdw>\n          </a:effectLst>\n        </a:effectStyle>\n        <a:effectStyle>\n          <a:effectLst>\n            <a:outerShdw blurRad=\"40000\" dist=\"23000\" dir=\"5400000\" rotWithShape=\"0\">\n              <a:srgbClr val=\"000000\">\n                <a:alpha val=\"35000\"/>\n              </a:srgbClr>\n            </a:outerShdw>\n          </a:effectLst>\n        </a:effectStyle>\n        <a:effectStyle>\n          <a:effectLst>\n            <a:outerShdw blurRad=\"40000\" dist=\"23000\" dir=\"5400000\" rotWithShape=\"0\">\n              <a:srgbClr val=\"000000\">\n                <a:alpha val=\"35000\"/>\n              </a:srgbClr>\n            </a:outerShdw>\n          </a:effectLst>\n          <a:scene3d>\n            <a:camera prst=\"orthographicFront\">\n              <a:rot lat=\"0\" lon=\"0\" rev=\"0\"/>\n            </a:camera>\n            <a:lightRig rig=\"threePt\" dir=\"t\">\n              <a:rot lat=\"0\" lon=\"0\" rev=\"1200000\"/>\n            </a:lightRig>\n          </a:scene3d>\n          <a:sp3d>\n            <a:bevelT w=\"63500\" h=\"25400\"/>\n          </a:sp3d>\n        </a:effectStyle>\n      </a:effectStyleLst>\n      <a:bgFillStyleLst>\n        <a:solidFill>\n          <a:schemeClr val=\"phClr\"/>\n        </a:solidFill>\n        <a:gradFill rotWithShape=\"1\">\n          <a:gsLst>\n            <a:gs pos=\"0\">\n              <a:schemeClr val=\"phClr\">\n                <a:tint val=\"40000\"/>\n                <a:satMod val=\"350000\"/>\n              </a:schemeClr>\n            </a:gs>\n            <a:gs pos=\"40000\">\n              <a:schemeClr val=\"phClr\">\n                <a:tint val=\"45000\"/>\n                <a:shade val=\"99000\"/>\n                <a:satMod val=\"350000\"/>\n              </a:schemeClr>\n            </a:gs>\n            <a:gs pos=\"100000\">\n              <a:schemeClr val=\"phClr\">\n                <a:shade val=\"20000\"/>\n                <a:satMod val=\"255000\"/>\n              </a:schemeClr>\n            </a:gs>\n          </a:gsLst>\n          <a:path path=\"circle\">\n            <a:fillToRect l=\"50000\" t=\"-80000\" r=\"50000\" b=\"180000\"/>\n          </a:path>\n        </a:gradFill>\n        <a:gradFill rotWithShape=\"1\">\n          <a:gsLst>\n            <a:gs pos=\"0\">\n              <a:schemeClr val=\"phClr\">\n                <a:tint val=\"80000\"/>\n                <a:satMod val=\"300000\"/>\n              </a:schemeClr>\n            </a:gs>\n            <a:gs pos=\"100000\">\n              <a:schemeClr val=\"phClr\">\n                <a:shade val=\"30000\"/>\n                <a:satMod val=\"200000\"/>\n              </a:schemeClr>\n            </a:gs>\n          </a:gsLst>\n          <a:path path=\"circle\">\n            <a:fillToRect l=\"50000\" t=\"50000\" r=\"50000\" b=\"50000\"/>\n          </a:path>\n        </a:gradFill>\n      </a:bgFillStyleLst>\n    </a:fmtScheme>\n  </a:themeElements>\n  <a:objectDefaults/>\n  <a:extraClrSchemeLst/>\n</a:theme>\n", "xl/worksheets/sheet1.xml": "<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetPr><outlinePr summaryBelow=\"1\" summaryRight=\"1\"/><pageSetUpPr fitToPage=\"1\"/></sheetPr><dimension ref=\"A1:I2\"/><sheetViews><sheetView showGridLines=\"0\" workbookViewId=\"0\"><pane ySplit=\"1\" topLeftCell=\"A2\" activePane=\"bottomLeft\" state=\"frozen\"/><selection pane=\"bottomLeft\" activeCell=\"A1\" sqref=\"A1\"/></sheetView></sheetViews><sheetFormatPr baseColWidth=\"8\" defaultRowHeight=\"15\"/><cols><col width=\"20\" customWidth=\"1\" min=\"1\" max=\"1\"/><col width=\"40\" customWidth=\"1\" min=\"2\" max=\"2\"/><col width=\"16\" customWidth=\"1\" min=\"3\" max=\"3\"/><col width=\"12\" customWidth=\"1\" min=\"4\" max=\"4\"/><col width=\"19\" customWidth=\"1\" min=\"5\" max=\"5\"/><col width=\"17\" customWidth=\"1\" min=\"6\" max=\"6\"/><col width=\"17\" customWidth=\"1\" min=\"7\" max=\"7\"/><col width=\"12\" customWidth=\"1\" min=\"8\" max=\"8\"/><col width=\"22\" customWidth=\"1\" min=\"9\" max=\"9\"/></cols><sheetData><row r=\"1\" ht=\"26\" customHeight=\"1\"><c r=\"A1\" s=\"1\" t=\"inlineStr\"><is><t>Matr&#237;cula</t></is></c><c r=\"B1\" s=\"1\" t=\"inlineStr\"><is><t>Nome</t></is></c><c r=\"C1\" s=\"1\" t=\"inlineStr\"><is><t>Base</t></is></c><c r=\"D1\" s=\"1\" t=\"inlineStr\"><is><t>Ciclo</t></is></c><c r=\"E1\" s=\"1\" t=\"inlineStr\"><is><t>Vencimento</t></is></c><c r=\"F1\" s=\"1\" t=\"inlineStr\"><is><t>In&#237;cio</t></is></c><c r=\"G1\" s=\"1\" t=\"inlineStr\"><is><t>Fim</t></is></c><c r=\"H1\" s=\"1\" t=\"inlineStr\"><is><t>Dias</t></is></c><c r=\"I1\" s=\"1\" t=\"inlineStr\"><is><t>Situa&#231;&#227;o</t></is></c></row>__ROWS__</sheetData><pageMargins left=\"0.75\" right=\"0.75\" top=\"1\" bottom=\"1\" header=\"0.5\" footer=\"0.5\"/><pageSetup orientation=\"landscape\" fitToHeight=\"0\" fitToWidth=\"1\"/><tableParts count=\"1\"><tablePart xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" r:id=\"rId1\"/></tableParts></worksheet>", "xl/tables/table1.xml": "<table id=\"1\" name=\"GestaoFerias\" displayName=\"GestaoFerias\" ref=\"A1:I2\" headerRowCount=\"1\" xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><autoFilter ref=\"A1:I2\"/><tableColumns count=\"9\"><tableColumn id=\"1\" name=\"Matrícula\"/><tableColumn id=\"2\" name=\"Nome\"/><tableColumn id=\"3\" name=\"Base\"/><tableColumn id=\"4\" name=\"Ciclo\"/><tableColumn id=\"5\" name=\"Vencimento\"/><tableColumn id=\"6\" name=\"Início\"/><tableColumn id=\"7\" name=\"Fim\"/><tableColumn id=\"8\" name=\"Dias\"/><tableColumn id=\"9\" name=\"Situação\"/></tableColumns><tableStyleInfo name=\"TableStyleMedium9\" showRowStripes=\"1\"/></table>", "xl/worksheets/_rels/sheet1.xml.rels": "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/table\" Target=\"/xl/tables/table1.xml\" Id=\"rId1\"/></Relationships>", "xl/styles.xml": "<styleSheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><numFmts count=\"1\"><numFmt numFmtId=\"164\" formatCode=\"dd/mm/yyyy\"/></numFmts><fonts count=\"2\"><font><name val=\"Calibri\"/><family val=\"2\"/><color theme=\"1\"/><sz val=\"11\"/><scheme val=\"minor\"/></font><font><name val=\"Calibri\"/><b val=\"1\"/><color rgb=\"FFFFFFFF\"/><sz val=\"11\"/></font></fonts><fills count=\"3\"><fill><patternFill/></fill><fill><patternFill patternType=\"gray125\"/></fill><fill><patternFill patternType=\"solid\"><fgColor rgb=\"FF911C3B\"/></patternFill></fill></fills><borders count=\"1\"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count=\"1\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\"/></cellStyleXfs><cellXfs count=\"4\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\"/><xf numFmtId=\"0\" fontId=\"1\" fillId=\"2\" borderId=\"0\" applyAlignment=\"1\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\"><alignment vertical=\"center\"/></xf><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" applyAlignment=\"1\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\"><alignment vertical=\"center\" wrapText=\"1\"/></xf><xf numFmtId=\"164\" fontId=\"0\" fillId=\"0\" borderId=\"0\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\"/></cellXfs><cellStyles count=\"1\"><cellStyle name=\"Normal\" xfId=\"0\" builtinId=\"0\" hidden=\"0\"/></cellStyles><tableStyles count=\"0\" defaultTableStyle=\"TableStyleMedium9\" defaultPivotStyle=\"PivotStyleLight16\"/><colors><indexedColors><rgbColor rgb=\"00000000\"/><rgbColor rgb=\"00FFFFFF\"/><rgbColor rgb=\"00FF0000\"/><rgbColor rgb=\"0000FF00\"/><rgbColor rgb=\"000000FF\"/><rgbColor rgb=\"00FFFF00\"/><rgbColor rgb=\"00FF00FF\"/><rgbColor rgb=\"0000FFFF\"/><rgbColor rgb=\"00000000\"/><rgbColor rgb=\"00FFFFFF\"/><rgbColor rgb=\"00FF0000\"/><rgbColor rgb=\"0000FF00\"/><rgbColor rgb=\"000000FF\"/><rgbColor rgb=\"00FFFF00\"/><rgbColor rgb=\"00FF00FF\"/><rgbColor rgb=\"0000FFFF\"/><rgbColor rgb=\"00800000\"/><rgbColor rgb=\"00008000\"/><rgbColor rgb=\"00000080\"/><rgbColor rgb=\"00808000\"/><rgbColor rgb=\"00800080\"/><rgbColor rgb=\"00008080\"/><rgbColor rgb=\"00C0C0C0\"/><rgbColor rgb=\"00808080\"/><rgbColor rgb=\"009999FF\"/><rgbColor rgb=\"00993366\"/><rgbColor rgb=\"00FFFFCC\"/><rgbColor rgb=\"00CCFFFF\"/><rgbColor rgb=\"00660066\"/><rgbColor rgb=\"00FF8080\"/><rgbColor rgb=\"000066CC\"/><rgbColor rgb=\"00CCCCFF\"/><rgbColor rgb=\"00000080\"/><rgbColor rgb=\"00FF00FF\"/><rgbColor rgb=\"00FFFF00\"/><rgbColor rgb=\"0000FFFF\"/><rgbColor rgb=\"00800080\"/><rgbColor rgb=\"00800000\"/><rgbColor rgb=\"00008080\"/><rgbColor rgb=\"000000FF\"/><rgbColor rgb=\"0000CCFF\"/><rgbColor rgb=\"00CCFFFF\"/><rgbColor rgb=\"00CCFFCC\"/><rgbColor rgb=\"00FFFF99\"/><rgbColor rgb=\"0099CCFF\"/><rgbColor rgb=\"00FF99CC\"/><rgbColor rgb=\"00CC99FF\"/><rgbColor rgb=\"00FFCC99\"/><rgbColor rgb=\"003366FF\"/><rgbColor rgb=\"0033CCCC\"/><rgbColor rgb=\"0099CC00\"/><rgbColor rgb=\"00FFCC00\"/><rgbColor rgb=\"00FF9900\"/><rgbColor rgb=\"00FF6600\"/><rgbColor rgb=\"00666699\"/><rgbColor rgb=\"00969696\"/><rgbColor rgb=\"00003366\"/><rgbColor rgb=\"00339966\"/><rgbColor rgb=\"00003300\"/><rgbColor rgb=\"00333300\"/><rgbColor rgb=\"00993300\"/><rgbColor rgb=\"00993366\"/><rgbColor rgb=\"00333399\"/><rgbColor rgb=\"00333333\"/></indexedColors></colors></styleSheet>", "_rels/.rels": "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"xl/workbook.xml\" Id=\"rId1\"/><Relationship Type=\"http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties\" Target=\"docProps/core.xml\" Id=\"rId2\"/><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties\" Target=\"docProps/app.xml\" Id=\"rId3\"/></Relationships>", "xl/workbook.xml": "<workbook xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><workbookPr/><workbookProtection/><bookViews><workbookView visibility=\"visible\" minimized=\"0\" showHorizontalScroll=\"1\" showVerticalScroll=\"1\" showSheetTabs=\"1\" tabRatio=\"600\" firstSheet=\"0\" activeTab=\"0\" autoFilterDateGrouping=\"1\"/></bookViews><sheets><sheet xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" name=\"Férias\" sheetId=\"1\" state=\"visible\" r:id=\"rId1\"/></sheets><definedNames/><calcPr calcId=\"124519\" fullCalcOnLoad=\"1\"/></workbook>", "xl/_rels/workbook.xml.rels": "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\" Target=\"/xl/worksheets/sheet1.xml\" Id=\"rId1\"/><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles\" Target=\"styles.xml\" Id=\"rId2\"/><Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme\" Target=\"theme/theme1.xml\" Id=\"rId3\"/></Relationships>", "[Content_Types].xml": "<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"><Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/><Default Extension=\"xml\" ContentType=\"application/xml\"/><Override PartName=\"/xl/styles.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml\"/><Override PartName=\"/xl/theme/theme1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.theme+xml\"/><Override PartName=\"/docProps/core.xml\" ContentType=\"application/vnd.openxmlformats-package.core-properties+xml\"/><Override PartName=\"/docProps/app.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.extended-properties+xml\"/><Override PartName=\"/xl/worksheets/sheet1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/><Override PartName=\"/xl/tables/table1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.table+xml\"/><Override PartName=\"/xl/workbook.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml\"/></Types>"};
+ const last=rows.length+1;
+ check(last<=1048576,'Há registros demais. Filtre o relatório antes de exportar.');
+ const xmlRows=rows.map((row,i)=>{
+  const cells=row.map((value,j)=>{
+   const address=String.fromCharCode(65+j)+(i+2);
+   if(j>=4&&j<=6){
+    if(value==='—')return '';
+    const [d,m,y]=value.split('/').map(Number);
+    const serial=Date.UTC(y,m-1,d)/86400000+25569;
+    return '<c r="'+address+'" s="3"><v>'+(serial<61?serial-1:serial)+'</v></c>'
+   }
+   if(j===3||j===7)return '<c r="'+address+'"><v>'+Number(value)+'</v></c>';
+   const text=String(value).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\uFFFE\uFFFF]/g,'').replace(/_x[0-9a-f]{4}_/gi,v=>'_x005F_'+v.slice(1));
+   return '<c r="'+address+'"'+(j===1?' s="2"':'')+' t="inlineStr"><is><t xml:space="preserve">'+esc(text)+'</t></is></c>'
+  }).join('');
+  return '<row r="'+(i+2)+'">'+cells+'</row>'
+ }).join('');
+ for(const path of ['xl/worksheets/sheet1.xml','xl/tables/table1.xml']){
+  files[path]=files[path].replaceAll('A1:I2','A1:I'+last).replace('__ROWS__',()=>xmlRows)
+ }
+ return excelZip(files)
+}
+function exportExcel(){
+ const rows=report().slice(1);
+ if(!rows.length)return toast('Não há registros para exportar. Confira os filtros.');
+ try{
+  const a=document.createElement('a');a.href=URL.createObjectURL(makeWorkbook(rows));
+  a.download='ferias-'+today()+'.xlsx';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+ }catch(e){toast('Erro na exportação. '+e.message)}
+}
+
+function csv(){
+ const data=report().map(r=>r.map(v=>'"'+String(v).replace(/^([\s]*[=+@-])/,"'$1").replaceAll('"','""')+'"').join(';')).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',data],{type:'text/csv;charset=utf-8'}));a.download='ferias-'+today()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+}
+const lists={1:'people',2:'plans',4:'bases'};
+function form(title,body,commit,submit='Salvar'){
+ modal.innerHTML='<form><div class="between"><h2>'+title+'</h2>'+btn('','modal.close()','close','plain','Fechar')+'</div>'+body+'<div class="error" role="alert"></div><div class="flex end">'+btn('Cancelar','modal.close()','','')+'<button type="submit" class="primary">'+submit+'</button></div></form>';
+ if(!modal.open)modal.showModal();
+ modal.querySelector('form').onsubmit=async e=>{
+ e.preventDefault();if(busy)return;busy=true;
+ try{const v=Object.fromEntries(new FormData(e.target));for(const k in v)v[k]=v[k].trim();
+ const next=JSON.parse(JSON.stringify(db));commit(next,v);await save(next);if(page===1||page===2){query=state='';filter=0}if(page===3&&v.start){year=+v.start.slice(0,4);month=+v.start.slice(5,7)-1;filter=0}modal.close();render();toast(session?'Alterações salvas online.':account?'Alterações salvas neste navegador.':'Alterações salvas na demonstração neste navegador.')}
+ catch(err){const box=modal.querySelector('.error');box.textContent=err.message;box.scrollIntoView?.({block:'center'})}
+ finally{busy=false}
+ }
+}
+function check(ok,msg){if(!ok)throw Error(msg)}
+const cycleFields=p=>'<div class="cols">'+field('Vencimento','due',p.due,'date','required min="1900-01-01" max="9999-12-31"')+field('Dias do ciclo','days',p.days??30,'number','required min="1" max="366"')+'</div>';
+function edit(type,id=0,pid=0){
+ const list=lists[type],item=db[list].find(x=>x.id===id)||{};
+ let title,body;
+ if(type===4){
+ title=id?'Editar base':'Nova base';body=field('Sigla','code',item.code,'text','required maxlength="12"')+field('Nome da base','name',item.name,'text','required maxlength="70"')
+ }
+ if(type===1){
+ title=id?'Editar funcionário':'Novo funcionário';
+ body=field('Nome completo','name',item.name,'text','required maxlength="100"')+'<div class="cols">'+field('Matrícula','reg',item.reg,'text','required maxlength="32"')+'<label>Base<select name="base">'+options(bases(),item.base)+'</select></label></div>'+field('Função (opcional)','role',item.role,'text','maxlength="70"')+cycleFields(item)+'<small>Informe o total do ciclo, incluindo os dias já programados neste painel.</small>'
+ }
+ if(type===2){
+ if(!db.people.length){form('Primeiro cadastro','<p>Cadastre um funcionário antes de programar as férias.</p>',()=>{});modal.querySelector('form').onsubmit=e=>{e.preventDefault();edit(1)};modal.querySelector('.primary').textContent='Cadastrar funcionário';return}
+ if(id&&item.cycle!==person(item.pid).cycle){form('Ciclo encerrado','<p>'+esc(person(item.pid).name)+' · '+fmt(item.start)+' a '+fmt(item.end)+'</p><p>Este período pertence ao histórico e está disponível apenas para consulta.</p>',()=>{},'Voltar');modal.querySelector('form').onsubmit=e=>{e.preventDefault();modal.close()};return}
+ title=id?'Editar férias':'Programar férias';
+ body='<label>Funcionário<select name="pid" required>'+options(db.people.filter(p=>!id||p.id===item.pid).map(p=>[p.id,p.name+' · '+p.reg+' · '+base(p.base).code]),item.pid||pid||pending()[0]?.id)+'</select></label><div id="saldo"></div><div class="cols">'+field('Primeiro dia','start',item.start,'date','required min="1900-01-01" max="9999-12-31"')+field('Último dia','end',item.end,'date','required min="1900-01-01" max="9999-12-31"')+'</div><p id="period"></p>'
+ }
+ form(title,body,(next,v)=>{
+ let obj={id:id||next.next++};
+ if(type===4){
+ check(v.name&&v.code,'Informe a sigla e o nome.');check(!db.bases.some(b=>b.id!==id&&norm(b.code)===norm(v.code)),'Essa sigla já está cadastrada.');
+ Object.assign(obj,v,{code:v.code.toUpperCase()})
+ }
+ if(type===1){
+ check(v.name&&v.reg,'Informe o nome e a matrícula.');check(!db.people.some(p=>p.id!==id&&norm(p.reg)===norm(v.reg)),'Matrícula já cadastrada.');
+ check(+v.days>=used(id,item.cycle),'O total é menor que os dias já programados.');
+ Object.assign(obj,v,{cycle:item.cycle||1,days:+v.days,base:+v.base});
+ next.plans.filter(x=>x.pid===id&&x.cycle===item.cycle).forEach(x=>x.due=v.due)
+ }
+ if(type===2){
+ const p=person(+v.pid);check(v.start<=v.end,'O fim deve ser igual ou posterior ao início.');
+ check(!db.plans.some(x=>x.id!==id&&x.pid===p.id&&x.start<=v.end&&x.end>=v.start),'Este funcionário já tem férias nesse intervalo.');
+ check(diff(v.end,v.start)+1<=p.days-used(p.id,p.cycle,id),'O período ultrapassa o saldo disponível.');
+ Object.assign(obj,v,{pid:p.id,cycle:p.cycle,due:p.due})
+ }
+ if(id)next[list][next[list].findIndex(x=>x.id===id)]=obj;else next[list].push(obj)
+ });
+ if(type===2){
+ const f=modal.querySelector('form');
+ function preview(){
+ const p=person(+f.elements.pid.value),a=f.elements.start.value,b=f.elements.end.value,n=p.days-used(p.id,p.cycle,id);
+ $('#saldo').innerHTML='<small style="margin-bottom:16px">'+n+' dias disponíveis · Vencimento em '+fmt(p.due)+'</small>';
+ let msg='';
+ if(a&&b&&b>=a){
+ const peers=db.plans.filter(x=>x.id!==id&&x.pid!==p.id&&person(x.pid).base===p.base&&x.start<=b&&x.end>=a);
+ msg=(diff(b,a)+1)+' dia(s) corridos.'+(b>p.due?' Atenção, o período termina após o vencimento.':'')+(peers.length?' Coincide com férias na mesma base de '+[...new Set(peers.map(x=>person(x.pid).name))].join(', ')+'.':'')
+ }
+ $('#period').textContent=msg
+ }
+ f.oninput=preview;preview()
+ }
+}
+function renew(id){
+ const p=person(id);
+ if(db.plans.some(x=>x.pid===id&&x.end>=today())){toast('Aguarde a conclusão das férias para abrir outro ciclo.');return}
+ form('Novo ciclo','<p>'+esc(p.name)+' · O ciclo anterior ficará no histórico e não poderá ser editado.</p><br>'+cycleFields({}),(next,v)=>{
+ check(v.due>p.due,'Informe um vencimento posterior ao ciclo anterior.');
+ Object.assign(next.people.find(x=>x.id===id),{cycle:p.cycle+1,due:v.due,days:+v.days})
+ },'Abrir ciclo')
+}
+function removeItem(type,id){
+ const list=lists[type],item=db[list].find(x=>x.id===id);
+ if(type===4&&(db.bases.length===1||db.people.some(p=>p.base===id)))return toast('Mantenha ao menos uma base e remova os vínculos antes de excluir.');
+ if(type===1&&db.plans.some(x=>x.pid===id))return toast('Este funcionário tem períodos vinculados. O histórico foi preservado.');
+ if(type===2&&item.cycle!==person(item.pid).cycle)return toast('Período de um ciclo encerrado.');
+ form('Excluir registro?','<p>'+esc(item.name||person(item.pid).name+' · '+fmt(item.start)+' a '+fmt(item.end))+'</p><p>Esta ação não pode ser desfeita.</p>',next=>{next[list]=next[list].filter(x=>x.id!==id)},'Excluir')
+}
+const endpoint='https://nzruuecjnyaqgoddvwrv.supabase.co',publicKey='sb_publishable_qnCslkOg1S5I7aqfMXR1tw_2Xbu_0zb';
+let session=null,version=0,admin=false,members=[],syncing=false,refreshTask=null;
+const panelRoute='/rest/v1/ferias_painel?id=eq.1',listRoute='/rest/v1/ferias_acessos';
+async function request(path,method='GET',data,token){
+ const headers={apikey:publicKey,'Content-Type':'application/json'};
+ if(token)headers.Authorization='Bearer '+token;
+ if(method==='PATCH')headers.Prefer='return=representation';
+ const abort=new AbortController(),stop=setTimeout(()=>abort.abort(),18000);
+ let res,body;
+ try{res=await fetch(endpoint+path,{method,headers,body:data?JSON.stringify(data):undefined,cache:'no-store',signal:abort.signal});const txt=await res.text();body=txt?JSON.parse(txt):null}
+ catch{throw Error('Sem resposta do servidor. Confira a internet e tente novamente.')}
+ finally{clearTimeout(stop)}
+ if(!res.ok){
+ const reasons={invalid_credentials:'E-mail ou senha incorretos.',email_not_confirmed:'Confirme o e-mail antes de entrar.',email_address_not_authorized:'O serviço de e-mail do projeto ainda não aceita este endereço. Solicite ao administrador a configuração de SMTP.',user_already_exists:'Este e-mail já foi cadastrado.',weak_password:'Use uma senha mais forte.',23505:'Este e-mail já está autorizado.',same_password:'Escolha uma senha diferente.'};
+ throw Error(reasons[body?.error_code]||reasons[body?.code]||(res.status===429?'Limite de tentativas. Aguarde alguns minutos.':res.status===401?'Sessão expirada. Entre novamente.':res.status===403?'Acesso negado. Confira sua autorização.':'Operação recusada. Confira os dados e tente novamente.'))
+ }
+ return body
+}
+function startSession(r){session={token:r.access_token,refresh:r.refresh_token,expires:Date.now()+1000*(r.expires_in||3600),email:r.user.email}}
+async function api(path,method,data){
+ const s=session;check(s,'Entre novamente.');
+ if(s.expires<Date.now()+90000){
+ if(!refreshTask)refreshTask=request('/auth/v1/token?grant_type=refresh_token','POST',{refresh_token:s.refresh}).then(r=>{if(session===s)Object.assign(s,{token:r.access_token,refresh:r.refresh_token,expires:Date.now()+1000*r.expires_in})}).finally(()=>refreshTask=null);
+ await refreshTask
+ }
+ check(session===s,'Entre novamente.');
+ return request(path,method,data,s.token)
+}
+function validate(d){
+ const num=n=>Number.isSafeInteger(n)&&n>0,str=s=>typeof s==='string',date=s=>str(s)&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&isFinite(Date.parse(s))&&add(s,0)===s;
+ const fail='Dados incompatíveis. Confira a cópia de segurança ou consulte o administrador.';
+ check(d&&num(d.next)&&[d.bases,d.people,d.plans].every(Array.isArray)&&d.bases.length,fail);
+ const ids=new Set();
+ for(const x of [...d.bases,...d.people,...d.plans]){check(x&&num(x.id)&&x.id<d.next&&!ids.has(x.id),fail);ids.add(x.id)}
+ for(const b of d.bases)check(str(b.name)&&str(b.code),fail);
+ for(const p of d.people)check(str(p.name)&&str(p.reg)&&str(p.role??'')&&num(p.cycle)&&num(p.days)&&date(p.due)&&d.bases.some(b=>b.id===p.base),fail);
+ for(const x of d.plans)check(num(x.cycle)&&date(x.due)&&date(x.start)&&date(x.end)&&x.start<=x.end&&d.people.some(p=>p.id===x.pid&&p.cycle>=x.cycle),fail);
+ return d
+}
+function applyRow(row){db=validate(row.dados);version=row.versao}
+async function saveOnline(next){
+ validate(next);
+ const rows=await api(panelRoute+'&versao=eq.'+version,'PATCH',{dados:next});
+ check(rows.length,'O painel mudou ou seu acesso foi revogado. Cancele a edição e clique em Sincronizar antes de tentar novamente.');
+ applyRow(rows[0])
+}
+function resetOnline(){modal.innerHTML='';session=null;admin=false;members=[];version=0}
+function syncLabel(t){const el=$('#sync');if(el)el.textContent=t}
+async function sync(manual=false){
+ if(!session||!db||busy||syncing)return;
+ const s=session,v=version;syncing=true;
+ try{
+ let [row]=await api(panelRoute+'&select=versao');
+ if(session!==s||busy||version!==v)return;
+ if(!row){modal.close();online();$('.error').textContent='Acesso revogado. Procure o administrador.';return}
+ if(row.versao!==version){
+ if(modal.open){syncLabel('Atualização pendente');return}
+ ;[row]=await api(panelRoute);
+ if(session!==s||busy||version!==v||modal.open)return;
+ applyRow(row);if(filter&&!base(filter))filter=0;render()
+ }
+ syncLabel('Sincronizado');if(manual)toast('Painel atualizado.')
+ }catch(err){if(session===s){syncLabel('Falha ao sincronizar');if(manual)toast(err.message)}}
+ finally{syncing=false}
+}
+setInterval(()=>{if(!document.hidden)sync()},10000);
+function online(mode='login'){
+ if(busy)return;
+ resetOnline();db=account=key=salt=raw=null;document.body.className='';
+ const create=mode==='signup',forgot=mode==='recover',title=create?'Criar conta':forgot?'Recuperar senha':'Entrar';
+ app.innerHTML='<div class="login"><section class="hero">'+logo+'<div><h1>Gestão de Férias <br>CGB</h1><p>Controle e programação de férias dos colaboradores das bases PDT, PDS e BDC.</p></div><footer class="flex">'+icon('shield')+' Acesso restrito a usuários autorizados</footer></section><section class="access"><form>'+logo+'<h2>'+title+'</h2><p>'+(create?'Confirme seu e-mail e solicite autorização ao administrador.':forgot?'Enviaremos um link para redefinir sua senha.':'Use seu e-mail e senha para acessar o painel online.')+'</p>'+field('E-mail','email','','email')+(forgot?'':field('Senha','pass','','password','required minlength="8" autocomplete="'+(create?'new-password':'current-password')+'"'))+(create?field('Confirme a senha','confirm','','password'):'')+'<div class="error" role="status"></div><button class="primary">'+(forgot?'Enviar link':title)+'</button><div class="tools" style="margin:12px 0">'+(create||forgot?btn('Voltar para entrar','online()','','link'):btn('Criar conta',"online(\'signup\')",'','link')+btn('Esqueci a senha',"online(\'recover\')",'','link'))+'</div></form></section></div>';
+ const f=$('form');
+ f.onsubmit=async e=>{
+ e.preventDefault();if(busy)return;busy=true;
+ const v=Object.fromEntries(new FormData(f)),email=v.email.trim().toLowerCase(),msg=f.querySelector('.error'),button=f.querySelector('.primary');
+ msg.style.color='';msg.textContent='Aguarde…';button.disabled=true;
+ try{
+ const redirect=location.protocol==='https:'?'?redirect_to='+encodeURIComponent(location.origin+location.pathname):'';
+ if(forgot){
+ check(redirect,'Para redefinir a senha, use o site publicado em HTTPS.');
+ await request('/auth/v1/recover'+redirect,'POST',{email});msg.style.color='#206b4b';msg.textContent='Se o endereço estiver cadastrado, confira o e-mail e a pasta de spam.';return
+ }
+ if(create)check(v.pass===v.confirm,'As senhas não coincidem.');
+ const r=await request(create?'/auth/v1/signup'+redirect:'/auth/v1/token?grant_type=password','POST',{email,password:v.pass});
+ if(!r.access_token){msg.style.color='#206b4b';msg.textContent='Confira seu e-mail para confirmar a conta. Se já confirmou, volte para entrar.';return}
+ startSession(r);
+ const [row]=await api(panelRoute);
+ check(row,'Seu e-mail ainda não foi autorizado pelo administrador.');
+ members=await api(listRoute+'?order=email.asc');admin=members.some(m=>m.administrador);
+ applyRow(row);go(0)
+ }catch(err){if(session)request('/auth/v1/logout?scope=local','POST',null,session.token).catch(()=>{});resetOnline();msg.textContent=err.message}
+ finally{busy=false;button.disabled=false}
+ }
+}
+function recovery(){
+ const hash=new URLSearchParams(location.hash.slice(1));
+ if(hash.has('access_token')||hash.has('error'))history.replaceState(null,'',location.pathname);
+ online();
+ if(hash.has('error')){$('.error').textContent='Link inválido ou expirado. Solicite um novo link.';return}
+ if(!hash.has('access_token'))return;
+ if(hash.get('type')!=='recovery'){$('.error').textContent='E-mail confirmado. Entre com sua senha.';return}
+ const token=hash.get('access_token');
+ modal.innerHTML='<form><h2>Redefinir senha</h2>'+field('Nova senha','pass','','password','required minlength="8"')+field('Confirme a senha','confirm','','password')+'<div class="error"></div><button class="primary">Salvar senha</button></form>';modal.showModal();
+ modal.querySelector('form').onsubmit=async e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));try{check(v.pass===v.confirm,'As senhas não coincidem.');await request('/auth/v1/user','PUT',{password:v.pass},token);modal.close();toast('Senha atualizada. Entre novamente.')}catch(err){modal.querySelector('.error').textContent=err.message}}
+}
+async function access(){
+ if(!admin||busy)return;
+ try{members=await api(listRoute+'?order=email.asc');if(!admin)return;
+ modal.innerHTML='<div class="between"><h2>Gerenciar acessos</h2>'+btn('','modal.close()','close','plain','Fechar')+'</div><p>Usuários autorizados podem consultar e editar os registros da equipe.</p><form>'+field('E-mail a autorizar','email','','email')+'<button class="primary">Autorizar</button></form><div class="error" role="status"></div>'+members.map((m,i)=>'<div class="row between" style="padding-inline:0"><span style="overflow-wrap:anywhere">'+esc(m.email)+'</span>'+(m.administrador?'<small>Administrador</small>':btn('Revogar','changeAccess('+i+')','','link'))+'</div>').join('')+'<br>';
+ modal.querySelector('form').onsubmit=e=>{e.preventDefault();changeAccess(-1,e.target.elements.email.value.trim().toLowerCase())};
+ if(!modal.open)modal.showModal()
+ }catch(err){toast(err.message)}
+}
+async function changeAccess(i,email){
+ if(busy||!admin)return;
+ if(i>=0&&!window.confirm('Revogar o acesso de '+members[i].email+'?'))return;
+ busy=true;
+ try{
+ if(i<0)await api(listRoute,'POST',{email});
+ else await api(listRoute+'?email=eq.'+encodeURIComponent(members[i].email),'DELETE');
+ busy=false;await access();modal.querySelector('.error').textContent=i<0?'Autorizado. O usuário precisa criar e confirmar a própria conta.':'Acesso revogado.'
+ }catch(err){modal.querySelector('.error').textContent=err.message}
+ finally{busy=false}
+}
+async function backupKey(pass,s){
+ const mk=await crypto.subtle.importKey('raw',bytes(pass),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:s},mk,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+}
+function backup(restore=false){
+ if(busy)return;
+ const emptyDB=!db.people.length&&!db.plans.length&&JSON.stringify(db.bases.map(b=>[b.code,b.name]))===JSON.stringify(seed().bases.map(b=>[b.code,b.name]));
+ const allow=(!session||admin)&&emptyDB;
+ modal.innerHTML='<div class="between"><h2>Cópia de segurança</h2>'+btn('','modal.close()','close','plain','Fechar')+'</div><p>'+(restore?'O arquivo será importado para o painel vazio.':'Use uma senha exclusiva para proteger o arquivo. Guarde-a para restaurar os dados.')+'</p><form>'+(restore?'<label>Arquivo<input type="file" name="copy" accept=".json" required></label>':'')+field('Senha da cópia','pass','','password','required minlength="8" autocomplete="new-password"')+(restore?'':field('Confirmar senha','confirm','','password'))+'<div class="error"></div><button class="primary">'+(restore?'Importar dados':'Baixar cópia')+'</button></form><br>'+(restore?btn('Voltar','backup()','','link'):allow?btn('Restaurar uma cópia','backup(true)','','link'):'<small>A restauração requer um painel vazio com as bases originais. Online, apenas o administrador pode restaurar.</small>')+'<br>';
+ if(!modal.open)modal.showModal();
+ modal.querySelector('form').onsubmit=async e=>{
+ e.preventDefault();if(busy)return;busy=true;
+ const v=Object.fromEntries(new FormData(e.target));
+ try{
+ if(restore){
+ check(allow,'O painel precisa estar vazio.');check(v.copy.size<12000000,'Arquivo muito grande.');
+ const r=JSON.parse(await v.copy.text());check(r.format==='CGB-1','Formato de cópia inválido.');
+ const k=await backupKey(v.pass,decode(r.salt));
+ const payload=await crypto.subtle.decrypt({name:'AES-GCM',iv:decode(r.iv)},k,decode(r.data));
+ const d=validate(JSON.parse(new TextDecoder().decode(payload)));
+ if(!window.confirm('Restaurar '+d.people.length+' funcionários e '+d.plans.length+' períodos neste painel?'))return;
+ await save(d);modal.close();go(0);toast('Cópia restaurada.')
+ }else{
+ check(v.pass===v.confirm,'As senhas não coincidem.');
+ const s=random(16),iv=random(12),k=await backupKey(v.pass,s),data=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,bytes(JSON.stringify(db)));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({format:'CGB-1',salt:encode(s),iv:encode(iv),data:encode(data)})],{type:'application/json'}));a.download='cgb-ferias-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000);modal.close()
+ }
+ }catch(err){modal.querySelector('.error').textContent=err.name==='Error'?err.message:'Senha incorreta ou arquivo inválido.'}
+ finally{busy=false}
+ }
+}
+function seeMonth(i){month=i;page=3;filter=0;query=state='';render();window.scrollTo(0,0)}
+function seeBase(id){go(1);filter=id;controls();content()}
+function shiftYear(n){year+=n;content()}
+
+document.addEventListener('keydown',e=>{if(e.target.matches?.('.clickable')&&['Enter',' '].includes(e.key)){e.preventDefault();e.target.click()}});
+modal.addEventListener('cancel',e=>{if(busy)e.preventDefault()});
+modal.addEventListener('click',e=>{if(busy){e.preventDefault();e.stopPropagation()}},true);
+recovery();
+</script></body></html>
